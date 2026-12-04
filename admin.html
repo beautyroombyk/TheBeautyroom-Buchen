@@ -6,7 +6,7 @@
 const supa=supabase.createClient('https://gjnlctvhpneforvccqnx.supabase.co','sb_publishable_-RyuhfWXQvQ7jC8e0WswMg_qZw_CIau');
 const ADMIN_PASSWORD='FatihKim0903';
 const STUDIO_ADDRESS='Poststr. 2, 9000 St. Gallen';
-const FRIEND_PHONE='+41798884705';
+const FRIEND_PHONE='+41772447795';
 async function sendSms(to,message){
   try{
     let res=await fetch('/api/send-sms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to,message})});
