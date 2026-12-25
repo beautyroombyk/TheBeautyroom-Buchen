@@ -401,6 +401,24 @@ function manualDuration(){return manualCart.reduce((sum,c)=>{const s=services[c.
 function manualPrice(){return manualCart.reduce((sum,c)=>{const s=services[c.i];return sum+Number(s.price_chf)+(c.addon?Number(s.addon_price_chf)||0:0)},0)}
 function manualLabel(){return manualCart.map(c=>{const s=services[c.i];return s.name+(c.addon?' + '+s.addon_name:'')}).join(', ')}
 
+const TERMS_MSG=`Wichtige Terminbedingungen
+
+Bitte beachte vor deiner Buchung folgende Hinweise:
+
+• Terminabsagen: Termine müssen mindestens 24 Stunden im Voraus abgesagt oder verschoben werden.
+
+• Verspätungen: Bei einer Verspätung von mehr als 15 Minuten behalte ich mir vor, den Termin abzusagen oder die Behandlung entsprechend anzupassen.
+
+• Nichterscheinen / kurzfristige Absagen: Bei Nichterscheinen oder Absagen weniger als 24 Stunden vor dem Termin werden 50 % des Behandlungspreises in Rechnung gestellt.
+
+Mit deiner Buchung bestätigst du, dass du diese Terminbedingungen gelesen hast und akzeptierst.
+
+Vielen Dank für dein Verständnis und deine Wertschätzung meiner Arbeit.
+
+Bis bald! ❤️`;
+// Bestätigung und danach die Terminbedingungen als zweite SMS (nacheinander, damit die Reihenfolge stimmt)
+async function sendConfirmationSms(to,msg){await sendSms(to,msg);await sendSms(to,TERMS_MSG)}
+
 async function addManualBooking(){
   const first=manualFirst.trim();
   const last=manualLast.trim();
@@ -440,7 +458,7 @@ async function addManualBooking(){
   const smsJobs=[sendSms(FRIEND_PHONE,freundinMsg)];
   if(phone){
     const kundeMsg=`Hallo ${first}, dein Termin am ${date} um ${time} bei THE BEAUTY ROOM BY K ist bestätigt. Adresse: ${STUDIO_ADDRESS}`;
-    smsJobs.push(sendSms(phone,kundeMsg))
+    smsJobs.push(sendConfirmationSms(phone,kundeMsg))
   }
   await Promise.allSettled(smsJobs);
   manualCart=[];manualFirst='';manualLast='';manualPhone='';manualDate='';manualTime='';manualSearch='';manualResults=[];manualDurOv='';manualPriceOv='';
