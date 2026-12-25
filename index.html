@@ -171,6 +171,24 @@ async function sendSms(to,message){
   }catch(err){console.error('SMS-Versand fehlgeschlagen an',to,err)}
 }
 
+const TERMS_MSG=`Wichtige Terminbedingungen
+
+Bitte beachte vor deiner Buchung folgende Hinweise:
+
+• Terminabsagen: Termine müssen mindestens 24 Stunden im Voraus abgesagt oder verschoben werden.
+
+• Verspätungen: Bei einer Verspätung von mehr als 15 Minuten behalte ich mir vor, den Termin abzusagen oder die Behandlung entsprechend anzupassen.
+
+• Nichterscheinen / kurzfristige Absagen: Bei Nichterscheinen oder Absagen weniger als 24 Stunden vor dem Termin werden 50 % des Behandlungspreises in Rechnung gestellt.
+
+Mit deiner Buchung bestätigst du, dass du diese Terminbedingungen gelesen hast und akzeptierst.
+
+Vielen Dank für dein Verständnis und deine Wertschätzung meiner Arbeit.
+
+Bis bald! ❤️`;
+// Bestätigung und danach die Terminbedingungen als zweite SMS (nacheinander, damit die Reihenfolge stimmt)
+async function sendConfirmationSms(to,msg){await sendSms(to,msg);await sendSms(to,TERMS_MSG)}
+
 async function book(){
   state.first=document.querySelector('#first').value.trim();
   state.last=document.querySelector('#last').value.trim();
@@ -203,7 +221,7 @@ async function book(){
   delete bookingsCache[state.date];
   const kundeMsg=`Hallo ${state.first}, dein Termin am ${state.date} um ${state.time} bei THE BEAUTY ROOM BY K ist bestätigt. Adresse: ${STUDIO_ADDRESS}`;
   const freundinMsg=`Neue Buchung: ${state.first} ${state.last} am ${state.date} um ${state.time} (${label}). Adresse: ${STUDIO_ADDRESS}`;
-  await Promise.allSettled([sendSms(state.phone,kundeMsg),sendSms(FRIEND_PHONE,freundinMsg)]);
+  await Promise.allSettled([sendConfirmationSms(state.phone,kundeMsg),sendSms(FRIEND_PHONE,freundinMsg)]);
   state.step=5;render()
 }
 
